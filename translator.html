@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中英翻译</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Playfair+Display:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1410;
+      --paper: #ffffff;
+      --paper-dark: #f5f5f3;
+      --red: #c0392b;
+      --red-light: #e74c3c;
+      --gold: #b8860b;
+      --divider: #c8b89a;
+      --shadow: rgba(26,20,16,0.15);
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'EB Garamond', serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(180,160,120,0.06) 28px, rgba(180,160,120,0.06) 29px),
+        repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(180,160,120,0.04) 28px, rgba(180,160,120,0.04) 29px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Corner ornaments */
+    body::after {
+      content: '❧';
+      position: fixed;
+      bottom: 24px;
+      right: 32px;
+      font-size: 2rem;
+      color: var(--gold);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .brand-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .ornament {
+      height: 1px;
+      flex: 1;
+      max-width: 120px;
+      background: linear-gradient(to right, transparent, var(--gold));
+    }
+    .ornament.right {
+      background: linear-gradient(to left, transparent, var(--gold));
+    }
+
+    .brand-icon {
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    h1 .zh {
+      font-family: 'Noto Serif SC', serif;
+      display: block;
+      font-size: 0.55em;
+      font-weight: 400;
+      color: var(--gold);
+      letter-spacing: 0.3em;
+      margin-top: 6px;
+    }
+
+    .subtitle {
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-top: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Main panel */
+    .panel {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      background: #fff;
+      border: 1px solid var(--divider);
+      border-radius: 4px;
+      box-shadow: 0 8px 40px var(--shadow), 0 2px 8px var(--shadow);
+      overflow: hidden;
+      animation: fadeUp 0.9s 0.2s ease both;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane-header {
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--divider);
+      background: var(--paper-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-label {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: #999;
+      font-style: italic;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      padding: 24px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: var(--ink);
+      background: #fff;
+      caret-color: var(--red);
+      transition: background 0.2s;
+    }
+
+    textarea:focus {
+      background: #fffdf8;
+    }
+
+    textarea::placeholder {
+      color: #c5b99a;
+      font-style: italic;
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    /* Output pane */
+    .output-textarea {
+      font-family: 'EB Garamond', serif;
+      font-size: 1.1rem;
+      background: #fafaf8;
+      color: #2a2520;
+    }
+
+    .output-textarea::placeholder {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      color: #c5b99a;
+    }
+
+    /* Divider */
+    .divider-col {
+      width: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-dark);
+      border-left: 1px solid var(--divider);
+      border-right: 1px solid var(--divider);
+      gap: 16px;
+      padding: 20px 0;
+    }
+
+    .translate-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 14px 10px;
+      border-radius: 4px;
+      transition: transform 0.2s, opacity 0.2s;
+      color: var(--ink);
+    }
+
+    .translate-btn:hover {
+      transform: scale(1.06);
+      opacity: 0.8;
+    }
+
+    .translate-btn:active { transform: scale(0.96); }
+
+    .btn-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(192,57,43,0.35);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .translate-btn:hover .btn-circle {
+      background: var(--red-light);
+      box-shadow: 0 4px 18px rgba(192,57,43,0.45);
+    }
+
+    .btn-circle svg {
+      fill: white;
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn-label {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+    }
+
+    .divider-line {
+      width: 1px;
+      height: 40px;
+      background: var(--divider);
+    }
+
+    .clear-btn {
+      font-size: 0.7rem;
+      font-family: 'Noto Serif SC', serif;
+      letter-spacing: 0.1em;
+      color: #aaa;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 3px;
+      transition: color 0.2s;
+    }
+    .clear-btn:hover { color: var(--red); }
+
+    /* Footer bar */
+    .panel-footer {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--divider);
+      background: var(--paper-dark);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: #aaa;
+      transition: color 0.3s;
+    }
+    .status.loading { color: var(--gold); }
+    .status.done { color: #6a9a6a; }
+    .status.error { color: var(--red); }
+
+    .copy-btn {
+      font-size: 0.75rem;
+      font-family: 'EB Garamond', serif;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: none;
+      border: 1px solid var(--divider);
+      cursor: pointer;
+      padding: 5px 14px;
+      border-radius: 2px;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover {
+      background: var(--gold);
+      color: white;
+      border-color: var(--gold);
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--divider);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .spinner.active { display: inline-block; }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .panel {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+      .divider-col {
+        width: 100%;
+        flex-direction: row;
+        border-left: none;
+        border-right: none;
+        border-top: 1px solid var(--divider);
+        border-bottom: 1px solid var(--divider);
+        padding: 12px 20px;
+        justify-content: center;
+      }
+      .divider-line { width: 40px; height: 1px; }
+      textarea { min-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="brand-line">
+      <span class="ornament"></span>
+      <span class="brand-icon">⁂</span>
+      <span class="ornament right"></span>
+    </div>
+    <h1>
+      Chinese · English Translator
+      <span class="zh">中 文 翻 译</span>
+    </h1>
+    <p class="subtitle">Powered by Claude AI &nbsp;·&nbsp; 由人工智能驱动</p>
+  </header>
+
+  <div class="panel">
+
+    <!-- Left: Chinese input -->
+    <div class="pane">
+      <div class="pane-header">
+        <span class="lang-label">中文 · Chinese</span>
+        <span class="char-count" id="charCount">0 字</span>
+      </div>
+      <textarea
+        id="inputText"
+        placeholder="在此输入中文文本……"
+        spellcheck="false"
+        autocomplete="off"
+      ></textarea>
+    </div>
+
+    <!-- Middle: controls -->
+    <div class="divider-col">
+      <button class="translate-btn" id="translateBtn" title="翻译">
+        <div class="btn-circle">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
+          </svg>
+        </div>
+        <span class="btn-label">翻译</span>
+      </button>
+      <div class="divider-line"></div>
+      <button class="clear-btn" id="clearBtn">清除</button>
+    </div>
+
+    <!-- Right: English output -->
+    <div class="pane">
+      <div class="pane-header">
+        <span class="lang-label">English · 英文</span>
+      </div>
+      <textarea
+        id="outputText"
+        class="output-textarea"
+        placeholder="Translation will appear here…"
+        readonly
+      ></textarea>
+    </div>
+
+    <!-- Footer -->
+    <div class="panel-footer">
+      <div class="status" id="status">
+        <span class="spinner" id="spinner"></span>
+        <span id="statusText">准备就绪 · Ready</span>
+      </div>
+      <button class="copy-btn" id="copyBtn">Copy Translation</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const inputText  = document.getElementById('inputText');
+  const outputText = document.getElementById('outputText');
+  const charCount  = document.getElementById('charCount');
+  const translateBtn = document.getElementById('translateBtn');
+  const clearBtn   = document.getElementById('clearBtn');
+  const copyBtn    = document.getElementById('copyBtn');
+  const status     = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+  const spinner    = document.getElementById('spinner');
+
+  let debounceTimer = null;
+
+  // Character count
+  inputText.addEventListener('input', () => {
+    const len = inputText.value.length;
+    charCount.textContent = len + ' 字';
+    clearTimeout(debounceTimer);
+    if (len > 0) {
+      debounceTimer = setTimeout(translate, 800);
+    } else {
+      outputText.value = '';
+      setStatus('ready');
+    }
+  });
+
+  translateBtn.addEventListener('click', translate);
+
+  clearBtn.addEventListener('click', () => {
+    inputText.value = '';
+    outputText.value = '';
+    charCount.textContent = '0 字';
+    setStatus('ready');
+    inputText.focus();
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (!outputText.value) return;
+    navigator.clipboard.writeText(outputText.value).then(() => {
+      copyBtn.textContent = 'Copied ✓';
+      setTimeout(() => copyBtn.textContent = 'Copy Translation', 1800);
+    });
+  });
+
+  function setStatus(type, msg) {
+    status.className = 'status ' + (type === 'ready' ? '' : type);
+    spinner.className = 'spinner' + (type === 'loading' ? ' active' : '');
+    const messages = {
+      ready:   '准备就绪 · Ready',
+      loading: '正在翻译… · Translating…',
+      done:    '翻译完成 · Done',
+      error:   '翻译失败 · Error'
+    };
+    statusText.textContent = msg || messages[type] || '';
+  }
+
+  async function translate() {
+    const text = inputText.value.trim();
+    if (!text) return;
+
+    setStatus('loading');
+    outputText.value = '';
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{
+            role: 'user',
+            content: `You are a professional Chinese to English translator. Translate the following Chinese text into natural, fluent English. Output ONLY the translation, with no explanations, notes, or extra text.\n\nChinese text:\n${text}`
+          }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.content && data.content[0] && data.content[0].text) {
+        outputText.value = data.content[0].text.trim();
+        setStatus('done');
+      } else {
+        throw new Error('No content in response');
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus('error', '翻译失败，请重试 · Translation failed');
+    }
+  }
+</script>
+</body>
+</html>
